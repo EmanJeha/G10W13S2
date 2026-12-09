@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My lesson · Grade 10 · Dictionaries and NumPy · MIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+  :root { --ink: #14183a; --muted: #5b6080; --line: #e4e1f5; --soft: #f6f4ff; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 700 17px/1.45 Nunito, Arial, sans-serif; color: var(--ink); background: linear-gradient(135deg, #fff0f6, #eef0ff 45%, #e6faf3); min-height: 100vh; }
+  header { background: #14183a; color: #fff; padding: 16px 20px; }
+  header h1 { margin: 0; font: 800 28px/1.1 'Baloo 2'; } header p { margin: 4px 0 0; opacity: .85; font-size: 15px; }
+  main { max-width: 980px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
+  .card { background: #fff; border-radius: 22px; padding: 18px 20px; box-shadow: 0 6px 0 var(--line); }
+  h2 { font: 800 22px 'Baloo 2'; margin: 0 0 10px; }
+  .groups { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .gbtn { font: 800 20px 'Baloo 2'; border: 4px solid var(--line); border-radius: 16px; padding: 12px; background: #fff; cursor: pointer; color: var(--ink); }
+  .gbtn.on { color: #fff; }
+  input { width: 100%; font: 700 18px Nunito; padding: 10px 12px; border-radius: 12px; border: 3px solid var(--line); margin-top: 10px; }
+  .now { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; color: #fff; border-radius: 24px; padding: 22px 24px; text-decoration: none; box-shadow: 0 8px 0 #0002; transition: transform .1s; }
+  .now:hover { transform: translateY(-2px); } .now .k { font: 900 14px Nunito; letter-spacing: 3px; opacity: .85; } .now .l { font: 800 32px/1.1 'Baloo 2'; margin-top: 4px; } .now .go { font: 800 30px 'Baloo 2'; background: #ffffff33; border-radius: 18px; padding: 12px 22px; white-space: nowrap; }
+  .list { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .act { display: flex; gap: 12px; align-items: center; text-decoration: none; color: var(--ink); background: #fff; border: 3px solid var(--line); border-left: 12px solid var(--c); border-radius: 16px; padding: 12px 14px; font-weight: 800; }
+  .act:hover { background: var(--soft); } .act .i { font-size: 30px; } .act small { display: block; color: var(--muted); font-weight: 700; font-size: 13px; }
+  .act.here { outline: 4px solid var(--c); }
+  .note { color: var(--muted); font-size: 14px; } .live { font-size: 13px; color: var(--muted); }
+  .sec { font: 900 13px Nunito; letter-spacing: 2px; color: var(--muted); margin: 6px 0 -4px; text-transform: uppercase; }
+  @media (max-width: 640px) { .groups { grid-template-columns: repeat(2, 1fr); } .now { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<header><h1>📚 My lesson · Dictionaries and NumPy</h1><p>Grade 10 · Week 13 · Session 2 · MIS — keep this page open. One click takes you to every activity.</p></header>
+<main>
+  <section class="card" id="who"><h2>1 · Choose your group colour</h2><div class="groups" id="groups"></div>
+    <input id="names" maxlength="30" placeholder="Your first names (optional), e.g. Yusuf & Omar"></section>
+  <a class="now" id="now" href="#" style="background:#14183a"><div><div class="k">RIGHT NOW</div><div class="l" id="nowL">Choose your group colour first</div><div class="live" id="nowS" style="color:#fff;opacity:.8"></div></div><div class="go">Go ▶</div></a>
+  <section class="card"><h2>All activities</h2><div class="list" id="list"></div>
+    <p class="note">The big button follows your teacher’s board. If it does not change, use these buttons.</p></section>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="live.js"></script>
+<script src="stations.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const KEY = window.SESSION_KEY || 'g10w13s2';
+let me = {}; try { me = JSON.parse(localStorage.getItem(KEY + '-me') || '{}'); } catch (e) {}
+if (!me.id) me.id = Math.random().toString(36).slice(2, 10);
+const saveMe = () => { try { localStorage.setItem(KEY + '-me', JSON.stringify(me)); } catch (e) {} };
+const db = (window.LIVE && LIVE.on) ? firebase.database() : null;
+let NOW = null, ROT = 0;
+const withG = (u) => me.group ? u + (u.includes('?') ? '&' : '?') + 'g=' + me.group : u;
+function drawGroups() {
+  $('#groups').innerHTML = GROUPS.map((g) => `<button class="gbtn${me.group === g.id ? ' on' : ''}" data-g="${g.id}" style="${me.group === g.id ? `background:${g.color};border-color:${g.color}` : `border-color:${g.color}`}">${g.emoji} ${g.name}</button>`).join('');
+  document.querySelectorAll('.gbtn').forEach((b) => b.onclick = () => { me.group = b.dataset.g; saveMe(); drawGroups(); draw(); });
+}
+$('#names').value = me.names || ''; $('#names').oninput = () => { me.names = $('#names').value.trim().slice(0, 30); saveMe(); };
+function draw() {
+  const ACTS = [
+    ['Start', '⚡', 'Do Now game', 'Find It Fast! with your partner', 'index.html?game=warmup', '#ee7a00', 'game'],
+    ['Collaborate', '🤝', 'Team Jigsaw', 'Your expert card + try the code', 'station.html?s=J', '#e8337c', 'J'],
+    ...['A', 'B', 'C', 'D'].map((k) => ['Stations', STATIONS[k].icon, 'Station ' + k, STATIONS[k].name.replace('Teacher Table: ', ''), 'station.html?s=' + k, STATIONS[k].color, k]),
+    ['Think', '🧠', 'Think like an engineer', 'Evaluate and create', 'station.html?s=H', '#0a9e7f', 'H'],
+    ['Finish', '🎟️', 'Exit ticket', '5 quick questions', 'station.html?s=X', '#1f9a43', 'X'],
+    ['Any time', '💻', 'Coding lab', 'Write and run Python', 'station.html?s=P', '#7432e0', 'P'],
+    ['Any time', '📺', 'Lesson slides', 'View only', 'lesson.html?student=1', '#14183a', 'slides'],
+  ];
+  const r = me.group && NOW ? ROUTE(NOW.id, ROT, me.group) : null;
+  let last = '';
+  $('#list').innerHTML = ACTS.map(([sec, i, n, d, u, c, code]) => { const head = sec !== last ? `<div class="sec" style="grid-column:1/-1">${sec}</div>` : ''; last = sec;
+    return head + `<a class="act${r && r.code === code ? ' here' : ''}" style="--c:${c}" href="${withG(u)}"><span class="i">${i}</span><span>${n}<small>${d}</small></span></a>`; }).join('');
+  const a = $('#now');
+  if (!me.group) { a.style.background = '#14183a'; $('#nowL').textContent = 'Choose your group colour first ☝️'; a.removeAttribute('href'); $('#nowS').textContent = ''; return; }
+  const G = GROUPS.find((g) => g.id === me.group);
+  if (!r) { a.style.background = G.color; $('#nowL').textContent = db ? 'Waiting for your teacher…' : 'Use the buttons below'; a.href = withG('index.html?game=warmup'); $('#nowS').textContent = db ? '' : 'Not connected to the class board – choose your activity below.'; return; }
+  a.style.background = r.color; $('#nowL').textContent = `${r.icon} ${r.label}`; a.href = withG(r.url); $('#nowS').textContent = `${G.emoji} ${G.name} group` + (r.code.length === 1 && 'ABCD'.includes(r.code) ? ` · round ${ROT + 1} of 4` : '');
+}
+drawGroups(); draw();
+if (db) { firebase.database().ref('sessions/' + KEY + '-now').on('value', (s) => { NOW = s.val(); draw(); }); firebase.database().ref('sessions/' + KEY + '-rot').on('value', (s) => { ROT = (s.val() || {}).round || 0; draw(); }); }
+</script>
+</body>
+</html>

@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Station · Dictionaries and NumPy · Grade 10 · MIS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+  :root { --ink: #14183a; --muted: #5b6080; --line: #e4e1f5; --soft: #f6f4ff; --green: #1f9a43; --red: #d92d2d; --c: #7432e0; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font: 700 17px/1.45 Nunito, Arial, sans-serif; color: var(--ink); background: #f1effa; }
+  header { background: var(--c); color: #fff; padding: 14px 16px 16px; position: sticky; top: 0; z-index: 5; box-shadow: 0 4px 18px #0002; }
+  header .t { font: 800 26px/1.1 'Baloo 2'; display: flex; align-items: center; gap: 10px; }
+  header .s { font-size: 14px; opacity: .9; margin-top: 2px; }
+  .chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; } .chip { background: #ffffff2b; border-radius: 999px; padding: 3px 10px; font: 900 13px Nunito; }
+  main { max-width: 760px; margin: 0 auto; padding: 14px; display: grid; gap: 14px; }
+  .card { background: #fff; border-radius: 20px; padding: 16px; box-shadow: 0 5px 0 var(--line); }
+  h2 { font: 800 22px/1.2 'Baloo 2'; margin: 0 0 8px; }
+  .q { font: 800 19px/1.4 Nunito; margin: 6px 0 10px; }
+  code, .code { font-family: 'JetBrains Mono', monospace; }
+  p code, .q code, li code { background: #f1eefc; color: #5b21b6; padding: 1px 6px; border-radius: 7px; font-size: .92em; }
+  .code { background: #161a3d; color: #e8e9ff; border-radius: 14px; padding: 12px 14px; font-size: 15px; line-height: 1.55; white-space: pre; overflow-x: auto; margin: 6px 0 10px; }
+  .code .ln { display: block; border-radius: 6px; padding: 0 6px; margin: 0 -6px; }
+  .code.tap .ln { cursor: pointer; border: 2px dashed #ffffff33; margin: 3px -6px; padding: 3px 6px; } .code.tap .ln.sel { background: #f5b40055; } .code .ln.ok { background: #1f9a4366; } .code .ln.no { background: #d92d2d66; }
+  button { font: 800 17px Nunito; border: 0; border-radius: 14px; padding: 12px 16px; cursor: pointer; color: #fff; background: var(--c); box-shadow: 0 4px 0 #0003; }
+  button:active { transform: translateY(2px); box-shadow: 0 2px 0 #0003; } button:disabled { opacity: .45; }
+  .ghost { background: #fff; color: var(--ink); box-shadow: 0 4px 0 var(--line); border: 2px solid var(--line); }
+  .opts { display: grid; gap: 10px; } .opt { text-align: left; background: #fff; color: var(--ink); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); display: flex; gap: 10px; align-items: center; }
+  .opt i { font-style: normal; flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--soft); display: grid; place-items: center; font: 900 16px Nunito; }
+  .opt.ok { border-color: var(--green); background: #e7f8ee; } .opt.no { border-color: var(--red); background: #fdecec; animation: shake .3s; }
+  @keyframes shake { 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+  .fb { border-radius: 14px; padding: 12px 14px; margin-top: 12px; font-weight: 800; display: none; } .fb.ok { display: block; background: #e7f8ee; color: #136b2c; } .fb.no { display: block; background: #fff4e5; color: #8a4b00; } .fb.hint { display: block; background: #eef3ff; color: #1d3f9a; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .pick { text-align: left; background: #fff; color: var(--ink); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+  .pick.on { border-color: var(--c); background: var(--soft); }
+  .lvl { display: grid; grid-template-columns: 54px 1fr; gap: 12px; align-items: center; text-align: left; background: #fff; color: var(--ink); border: 3px solid var(--line); box-shadow: 0 4px 0 var(--line); }
+  .lvl b { font: 800 22px 'Baloo 2'; display: block; } .lvl span.e { font-size: 38px; text-align: center; } .lvl small { color: var(--muted); font-weight: 700; }
+  .prog { display: flex; gap: 6px; } .prog span { flex: 1; height: 10px; border-radius: 99px; background: var(--line); } .prog span.done { background: var(--green); } .prog span.cur { background: var(--c); }
+  .pool, .ans { display: grid; gap: 8px; min-height: 52px; border-radius: 14px; padding: 8px; }
+  .ans { background: #161a3d; } .pool { background: var(--soft); border: 2px dashed var(--line); }
+  .pl { font: 600 14px/1.4 'JetBrains Mono'; white-space: pre; text-align: left; background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; padding: 8px 10px; overflow-x: auto; }
+  .ans .pl { background: #262b5c; color: #fff; border-color: #3a3f78; } .ans .pl.no { border-color: #ff6b6b; background: #5a2340; } .ans .pl.ok { border-color: #5be38a; }
+  .ans:empty::before { content: 'Tap lines below to build the program here…'; color: #8d91c7; font: 700 14px Nunito; padding: 6px; }
+  .srow { border-bottom: 1px solid var(--line); padding: 10px 0; } .srow .tx { font-weight: 800; margin-bottom: 6px; } .srow .bs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .srow .bs button { padding: 7px 10px; font-size: 14px; background: #fff; color: var(--ink); border: 2px solid var(--line); box-shadow: none; }
+  .srow .bs button.on { background: var(--c); color: #fff; border-color: var(--c); } .srow.ok .tx::after { content: '  ✅'; } .srow.no .tx::after { content: '  ❌'; }
+  input[type=number], input[type=text], textarea, select { width: 100%; font: 700 18px Nunito; padding: 10px 12px; border-radius: 12px; border: 3px solid var(--line); color: var(--ink); background: #fff; }
+  textarea { min-height: 96px; resize: vertical; }
+  .stars { font-size: 26px; letter-spacing: 2px; }
+  .gloss { display: none; } .gloss.show { display: block; } .gloss div { padding: 6px 0; border-bottom: 1px solid var(--line); } .gloss b { font-family: 'JetBrains Mono'; color: var(--c); }
+  .big { font: 800 44px/1 'Baloo 2'; }
+  .starter { display: inline-block; background: var(--soft); border: 2px solid var(--line); border-radius: 10px; padding: 4px 8px; margin: 3px 3px 0 0; font-size: 14px; cursor: pointer; }
+  .note { font-size: 14px; color: var(--muted); }
+  .ed { width: 100%; min-height: 150px; font: 15px/1.55 'JetBrains Mono', Consolas, monospace; background: #161a3d; color: #e8e9ff; border: 3px solid #2c3170; border-radius: 14px; padding: 12px; resize: vertical; tab-size: 4; white-space: pre; }
+  .out { font: 14px/1.5 'JetBrains Mono', Consolas, monospace; background: #0d0f24; color: #b9f5c9; border-radius: 12px; padding: 10px 12px; min-height: 44px; white-space: pre-wrap; margin-top: 8px; }
+  .out .er { color: #ffb3b3; } .out .dim { color: #8d91c7; }
+  .move { position: sticky; top: 0; z-index: 9; display: none; margin: 0; border-radius: 0; text-align: center; font-size: 18px; padding: 12px; animation: pulse 1.2s infinite; text-decoration: none; color: #fff; font-weight: 900; }
+  @keyframes pulse { 50% { filter: brightness(1.2); } }
+  header a.home { color: #fff; font: 800 14px Nunito; text-decoration: none; background: #ffffff2b; border-radius: 999px; padding: 4px 10px; margin-left: auto; }
+  .banner { background: #fff4e5; color: #8a4b00; border-radius: 12px; padding: 8px 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<a class="move" id="move" href="#"></a><header id="hd"><div class="t" id="hT" style="display:flex;align-items:center;gap:8px">Stations</div><div class="s" id="hS">Grade 10 · Dictionaries and NumPy</div><div class="chips" id="hC"></div></header>
+<main id="app"></main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script src="config.js"></script>
+<script src="live.js"></script>
+<script src="stations.js"></script>
+<script>
+const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const h = (html) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const app = $('#app'), Q = new URLSearchParams(location.search);
+const KEY = (window.SESSION_KEY || 'g10w13s2');
+let me = {}; try { me = JSON.parse(localStorage.getItem(KEY + '-me') || '{}'); } catch (e) {}
+if (!me.id) me.id = Math.random().toString(36).slice(2, 10);
+const saveMe = () => { try { localStorage.setItem(KEY + '-me', JSON.stringify(me)); } catch (e) {} };
+const db = (window.LIVE && LIVE.on) ? firebase.database() : null;
+const root = (p) => db.ref('sessions/' + KEY + '-' + p);
+let st = (Q.get('s') || '').toUpperCase();
+if (Q.get('g') && GROUPS.some((x) => x.id === Q.get('g'))) { me.group = Q.get('g'); saveMe(); }
+const EXTRA = {
+  X: { name: 'Exit ticket', icon: '🎟️', color: '#1f9a43', goal: 'Show what you learned today.', glossary: [], levels: { exit: window.EXIT } },
+  J: { name: 'Team Jigsaw', icon: '🤝', color: '#e8337c' },
+  H: { name: 'Think like an engineer', icon: '🧠', color: '#14183a' },
+  P: { name: 'Coding lab', icon: '💻', color: '#7432e0' },
+};
+const getS = (k) => STATIONS[k] || EXTRA[k];
+const LV2 = Object.assign({}, LEVELS, { exit: { name: 'Exit ticket', emoji: '🎟️', color: '#1f9a43' } });
+// ---------- Python in the browser (Pyodide) ----------
+const PYO = 'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/';
+let pyP = null;
+function loadPy() {
+  if (pyP) return pyP;
+  pyP = new Promise((res, rej) => { const sc = document.createElement('script'); sc.src = PYO + 'pyodide.js';
+    sc.onload = async () => { try { res(await loadPyodide({ indexURL: PYO })); } catch (e) { pyP = null; rej(e); } };
+    sc.onerror = () => { pyP = null; rej(new Error('Python could not load – check the internet connection and press Run again.')); }; document.head.appendChild(sc); });
+  return pyP;
+}
+const TIPS = { NameError: 'Python does not know this name. Check the spelling and that you created the variable first.', SyntaxError: 'Check brackets ( ) [ ] { }, quotes " " and colons :', IndentationError: 'Lines inside for / if must start with 4 spaces.', KeyError: 'That key is not in the dictionary. Try get() with a default.', TypeError: 'You mixed types (for example text + number).', ModuleNotFoundError: 'Check the import line: import numpy as np' };
+async function runPy(code, outEl) {
+  outEl.innerHTML = '<span class="dim">⏳ Starting Python… (the first run takes a few seconds)</span>';
+  let py; try { py = await loadPy(); if (/numpy/.test(code)) { outEl.innerHTML = '<span class="dim">⏳ Loading NumPy…</span>'; await py.loadPackage('numpy'); } } catch (e) { outEl.innerHTML = `<span class="er">⚠️ ${esc(e.message || e)}</span>`; return null; }
+  const out = []; py.setStdout({ batched: (t) => out.push(t) }); py.setStderr({ batched: (t) => out.push(t) });
+  try { await py.runPythonAsync(code); outEl.textContent = out.join('\n') || '(nothing was printed – did you use print?)'; return { ok: true, out: out.join('\n') }; }
+  catch (e) { if (/loading-packages|No module named 'numpy'/.test(String(e.message || e))) { outEl.innerHTML = '<span class="er">⚠️ NumPy could not load. Check the internet connection, then press Run again.</span>'; return null; } const lines = String(e.message || e).trim().split('\n').filter(Boolean), last = lines.pop() || 'Error', ln = (lines.reverse().find((l) => /line \d+/.test(l) && /<exec>/.test(l)) || '').match(/line (\d+)/), kind = (last.match(/^(\w+Error)/) || [])[1];
+    outEl.innerHTML = (out.length ? esc(out.join('\n')) + '\n' : '') + `<span class="er">❌ ${esc(last)}${ln ? ' (line ' + ln[1] + ')' : ''}${kind && TIPS[kind] ? '\n💡 ' + TIPS[kind] : ''}</span>`; return { ok: false, out: out.join('\n') }; }
+}
+const norm = (t) => String(t).split('\n').map((l) => l.trim().replace(/\s+/g, ' ')).filter((l, i, a) => l || i < a.length - 1).join('\n').trim();
+function editor(lines) {
+  const ta = h(`<textarea class="ed" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>`); ta.value = lines.join('\n'); ta.rows = Math.max(5, lines.length + 2);
+  ta.onkeydown = (e) => { if (e.key === 'Tab') { e.preventDefault(); const a = ta.selectionStart; ta.setRangeText('    ', a, ta.selectionEnd, 'end'); }
+    if (e.key === 'Enter') { const a = ta.selectionStart, line = ta.value.slice(0, a).split('\n').pop(), ind = (line.match(/^ */) || [''])[0] + (/:\s*$/.test(line) ? '    ' : ''); e.preventDefault(); ta.setRangeText('\n' + ind, a, ta.selectionEnd, 'end'); } };
+  return ta;
+}
+// ---------- "the board moved on" banner ----------
+let NOW = { id: '' }, ROT = 0;
+function checkMove() {
+  if (!me.group || !NOW.id || !window.ROUTE) return; const r = ROUTE(NOW.id, ROT, me.group), mv = $('#move');
+  if (r.code === 'watch' || r.code === st || (r.code === 'done' && st === 'P') || (r.code === 'game')) { mv.style.display = 'none'; return; }
+  mv.style.display = 'block'; mv.style.background = r.color; mv.href = (r.url.includes('?') ? r.url + '&g=' : r.url + '?g=') + me.group; mv.innerHTML = `🔔 Time to move → ${r.icon} ${esc(r.label)}  ▶`;
+}
+function sound(ok) { try { const a = new (window.AudioContext || window.webkitAudioContext)(); const f = ok ? [660, 880, 1320] : [240, 180]; f.forEach((fr, i) => { const o = a.createOscillator(), g = a.createGain(); o.type = ok ? 'triangle' : 'sawtooth'; o.frequency.value = fr; g.gain.setValueAtTime(.12, a.currentTime + i * .09); g.gain.exponentialRampToValueAtTime(.001, a.currentTime + i * .09 + .2); o.connect(g); g.connect(a.destination); o.start(a.currentTime + i * .09); o.stop(a.currentTime + i * .09 + .22); }); } catch (e) {} }
+function setHead(title, sub, color) {
+  document.documentElement.style.setProperty('--c', color || '#7432e0'); $('#hT').innerHTML = title; $('#hS').innerHTML = sub;
+  const g = GROUPS.find((x) => x.id === me.group);
+  if (!$('#hT a.home')) {} $('#hC').innerHTML = `<a class="chip" href="student.html" style="color:#fff;text-decoration:none">🏠 My lesson page</a>` + (g ? `<span class="chip">${g.emoji} ${g.name} group</span>` : '') + (me.names ? `<span class="chip">👤 ${esc(me.names)}</span>` : '') + (me.level && LEVELS[me.level] && STATIONS[st] ? `<span class="chip">${LEVELS[me.level].emoji} ${LEVELS[me.level].name}</span>` : '');
+}
+
+// ---------- step 1: who are you? ----------
+function chooseStation() {
+  setHead('🧭 Stations', 'Grade 10 · Dictionaries and NumPy · choose the station you are at', '#14183a');
+  app.innerHTML = ''; const c = h(`<div class="card"><h2>Which station are you at?</h2><p class="note">Look at the station sign on your table.</p><div class="opts"></div></div>`); app.appendChild(c);
+  [...Object.entries(STATIONS), ['H', { name: 'Think like an engineer', icon: '🧠', color: '#14183a' }]].forEach(([k, s]) => { const b = h(`<button class="opt"><i style="background:${s.color};color:#fff">${k}</i>${s.icon} ${s.name}</button>`); b.onclick = () => { st = k; history.replaceState(null, '', '?s=' + k); start(); }; $('.opts', c).appendChild(b); });
+}
+function chooseGroup(next) {
+  const s = getS(st);
+  setHead(`${s.icon} ${STATIONS[st] ? 'Station ' + st + ' · ' : ''}${s.name}`, 'Step 1 · Who are you?', s.color);
+  app.innerHTML = ''; const c = h(`<div class="card"><h2>Your group colour</h2><div class="grid2" id="gs"></div>
+    <h2 style="margin-top:16px">Your first names <span class="note">(optional)</span></h2><input type="text" id="nm" maxlength="30" placeholder="e.g. Yusuf & Omar" value="${esc(me.names || '')}">
+    <p class="note">Work with your partner on one device. Only first names.</p><button id="ok" style="width:100%;margin-top:6px" disabled>Next ▶</button></div>`); app.appendChild(c);
+  GROUPS.forEach((g) => { const b = h(`<button class="pick${me.group === g.id ? ' on' : ''}" style="border-left:12px solid ${g.color}">${g.emoji} ${g.name}</button>`); b.onclick = () => { me.group = g.id; $$('.pick', c).forEach((x) => x.classList.remove('on')); b.classList.add('on'); $('#ok').disabled = false; }; $('#gs').appendChild(b); });
+  $('#ok').disabled = !me.group;
+  $('#ok').onclick = () => { me.names = $('#nm').value.trim().slice(0, 30); saveMe(); next(); };
+}
+function chooseLevel() {
+  const s = STATIONS[st]; setHead(`${s.icon} Station ${st} · ${s.name}`, 'Step 2 · Choose your challenge level', s.color);
+  app.innerHTML = ''; const c = h(`<div class="card"><h2>🎯 ${s.goal}</h2><p class="note">Start at the level on your group card, or choose yourself. Finish a level with ⭐⭐ on most tasks? Move up!</p><div class="opts" id="ls"></div></div>`); app.appendChild(c);
+  Object.entries(LEVELS).forEach(([k, L]) => { const n = s.levels[k].length; const b = h(`<button class="lvl" style="border-left:12px solid ${L.color}"><span class="e">${L.emoji}</span><span><b>${L.name}</b><small>${L.who} · ${n} task${n > 1 ? 's' : ''}</small></span></button>`); b.onclick = () => { me.level = k; saveMe(); run(k); }; $('#ls').appendChild(b); });
+  if (s.paper) app.appendChild(h(`<div class="banner">🧩 This station uses the <b>paper cards</b> on the table. Sort them first, then check here.</div>`));
+}
+
+// ---------- step 2: tasks ----------
+let R = null;
+function post() {
+  if (!db || !me.group || !R) return;
+  if (st === 'X') { root('exit').child(me.group).child(me.id).set({ names: me.names || '', stars: R.stars, max: R.tasks.length * 2, done: R.i, total: R.tasks.length, at: firebase.database.ServerValue.TIMESTAMP }).catch(() => {}); return; }
+  root('stations').child(me.group).child(st).child(me.id + '_' + R.level).set({ names: me.names || '', level: R.level, stars: R.stars, max: R.tasks.length * 2, done: R.i, total: R.tasks.length, at: firebase.database.ServerValue.TIMESTAMP }).catch(() => {});
+}
+function run(level) {
+  const s = getS(st); R = { level, tasks: s.levels[level], i: 0, stars: 0 }; me.level = level; saveMe(); post(); task();
+}
+function task() {
+  const s = getS(st), L = LV2[R.level]; setHead(`${s.icon} ${STATIONS[st] ? 'Station ' + st + ' · ' : ''}${s.name}`, `${L.emoji} ${L.name} level · task ${Math.min(R.i + 1, R.tasks.length)} of ${R.tasks.length}`, s.color);
+  app.innerHTML = '';
+  const prog = h(`<div class="prog">${R.tasks.map((_, k) => `<span class="${k < R.i ? 'done' : k === R.i ? 'cur' : ''}"></span>`).join('')}</div>`); app.appendChild(prog);
+  if (R.i >= R.tasks.length) return finish();
+  const T = R.tasks[R.i], c = h(`<div class="card"></div>`); app.appendChild(c);
+  let tries = 0, hinted = false, solved = false;
+  const fb = h(`<div class="fb"></div>`);
+  const bar = h(`<div class="row" style="margin-top:12px"><button class="ghost" id="hint">💡 Hint</button><button class="ghost" id="gl">📖 Key words</button><span style="flex:1"></span><button id="nx" style="display:none">Next ▶</button></div>`);
+  const gloss = h(`<div class="gloss card" style="margin-top:10px;box-shadow:none;border:2px solid var(--line)">${s.glossary.map(([a, b]) => `<div><b>${esc(a)}</b> – ${esc(b)}</div>`).join('')}</div>`);
+  const say = (cls, html) => { fb.className = 'fb ' + cls; fb.innerHTML = html; };
+  const win = (extra = '') => { if (solved) return; solved = true; const got = tries === 0 && !hinted ? 2 : 1; R.stars += got; post(); sound(true); say('ok', `${'⭐'.repeat(got)} Correct! ${T.why || ''} ${extra}`); $('#nx', bar).style.display = ''; };
+  const miss = (html) => { tries++; sound(false); say('no', '✗ Not yet. ' + (html || 'Try again.')); };
+  if (T.code && T.type !== 'line') c.appendChild(h(`<div class="code">${T.code.map(esc).join('\n')}</div>`));
+  c.appendChild(h(`<div class="q">${T.q}</div>`));
+  let hintText = T.hint || '';
+  if (T.type === 'mc') {
+    const order = T.options.map((_, k) => k).sort(() => Math.random() - .5), box = h(`<div class="opts"></div>`); c.appendChild(box);
+    order.forEach((k, j) => { const b = h(`<button class="opt"><i>${'ABCD'[j]}</i><span>${T.options[k].includes('<') ? T.options[k] : esc(T.options[k])}</span></button>`); box.appendChild(b);
+      b.onclick = () => { if (solved) return; if (k === T.answer) { b.classList.add('ok'); win(); } else { b.classList.remove('no'); void b.offsetWidth; b.classList.add('no'); miss((T.hints && T.hints[k]) || ''); } }; });
+    hintText = hintText || 'Read the code line by line. Use 📖 Key words if you need them.';
+  } else if (T.type === 'num') {
+    const r = h(`<div class="row"><input type="number" step="any" inputmode="decimal" placeholder="Your answer" style="flex:1"><button>Check</button></div>`); c.appendChild(r);
+    const inp = $('input', r), chk = () => { if (solved) return; const v = parseFloat(inp.value.replace(',', '.')); if (!isFinite(v)) return say('hint', 'Type a number first.'); if (Math.abs(v - T.answer) <= (T.tol || 0) + 1e-9) win(); else miss(tries >= 1 ? T.hint : 'Check your working. Use 💡 Hint if you are stuck.'); };
+    $('button', r).onclick = chk; inp.onkeydown = (e) => { if (e.key === 'Enter') chk(); };
+  } else if (T.type === 'line') {
+    const cd = h(`<div class="code tap">${T.code.map((l, k) => `<span class="ln" data-k="${k}">${esc(l)}</span>`).join('')}</div>`); c.appendChild(cd);
+    $$('.ln', cd).forEach((ln) => ln.onclick = () => { if (solved) return; $$('.ln', cd).forEach((x) => x.classList.remove('no')); if (+ln.dataset.k === T.answer) { ln.classList.add('ok'); win(); } else { ln.classList.add('no'); miss(tries >= 1 ? T.hint : 'Which line could crash?'); } });
+  } else if (T.type === 'parsons') {
+    const all = [...T.lines.map((l, k) => ({ l, k })), ...(T.extra || []).map((l) => ({ l, k: -1 }))].sort(() => Math.random() - .5);
+    const ans = h(`<div class="ans"></div>`), pool = h(`<div class="pool"></div>`), chk = h(`<button style="width:100%;margin-top:10px">Check my program</button>`);
+    c.append(ans, h(`<div class="note" style="margin:8px 0 4px">Lines to use (tap a line above to send it back):</div>`), pool, chk);
+    all.forEach((it) => { const b = h(`<button class="pl">${esc(it.l)}</button>`); b.dataset.k = it.k; b.onclick = () => { if (solved) return; $$('.pl', ans).forEach((x) => x.classList.remove('no', 'ok')); (b.parentNode === pool ? ans : pool).appendChild(b); }; pool.appendChild(b); });
+    chk.onclick = () => { if (solved) return; const got = $$('.pl', ans).map((b) => +b.dataset.k);
+      if (got.length !== T.lines.length) return say('hint', `Use exactly ${T.lines.length} lines (you have ${got.length}).`);
+      let firstBad = got.findIndex((k, i) => k !== i);
+      if (firstBad < 0) { $$('.pl', ans).forEach((b) => b.classList.add('ok')); win(); }
+      else { $$('.pl', ans).forEach((b, i) => { if (i < firstBad) b.classList.add('ok'); }); $$('.pl', ans)[firstBad].classList.add('no'); miss(`Lines 1–${firstBad} are right. Line ${firstBad + 1} is not.` + (got.includes(-1) ? ' One of your lines is the trap!' : '')); } };
+  } else if (T.type === 'code') {
+    const ta = editor(T.starter), bar2 = h(`<div class="row" style="margin-top:8px"><button data-r>▶ Run</button><button class="ghost" data-k>✔ Check</button><button class="ghost" data-x>↺ Reset</button></div>`), out = h(`<div class="out"><span class="dim">Output appears here. Press ▶ Run.</span></div>`);
+    c.append(ta, bar2, out); loadPy().catch(() => {});
+    const show = h(`<button class="ghost" style="display:none;margin-top:8px">👀 Show a model answer</button>`); c.appendChild(show);
+    show.onclick = () => { ta.value = T.model.join('\n'); hinted = true; say('hint', 'Read the model answer, then press ▶ Run and ✔ Check.'); };
+    $('[data-x]', bar2).onclick = () => { ta.value = T.starter.join('\n'); };
+    $('[data-r]', bar2).onclick = () => runPy(ta.value, out);
+    $('[data-k]', bar2).onclick = async () => { if (solved) return; const r = await runPy(ta.value, out); if (!r) return;
+      if (r.ok && norm(r.out) === norm(T.expect)) win(); else { miss(r.ok ? `Your program printed something different. It should print:<br><code>${esc(T.expect).replace(/\n/g, '<br>')}</code>` : 'Fix the error shown in the output, then check again.'); if (tries >= 2) show.style.display = ''; } };
+  } else if (T.type === 'sort') {
+    const pick = {}; const box = h(`<div></div>`); c.appendChild(box);
+    T.cards.forEach(([n, tx]) => { const r = h(`<div class="srow"><div class="tx">Card ${n}: ${esc(tx)}</div><div class="bs">${T.keys.map((k2, j) => `<button data-j="${j}">${k2}</button>`).join('')}</div></div>`); box.appendChild(r);
+      $$('button', r).forEach((b) => b.onclick = () => { if (solved) return; pick[n] = +b.dataset.j; $$('button', r).forEach((x) => x.classList.toggle('on', x === b)); r.classList.remove('ok', 'no'); }); });
+    const chk = h(`<button style="width:100%;margin-top:12px">Check our sort</button>`); c.appendChild(chk);
+    chk.onclick = () => { if (solved) return; const rows = $$('.srow', box); if (Object.keys(pick).length < T.cards.length) return say('hint', 'Choose a structure for every card first.');
+      const right = T.cards.filter(([n, , a]) => pick[n] === a).length;
+      if (right === T.cards.length) { rows.forEach((r) => r.classList.add('ok')); return win('Now explain one card to your partner using “because”.'); }
+      tries++; sound(false);
+      if (tries === 1) say('no', `${right} of ${T.cards.length} correct. Discuss the others with your partner – move the paper cards, then check again.`);
+      else { T.cards.forEach(([n, , a], k) => rows[k].classList.add(pick[n] === a ? 'ok' : 'no')); say('no', `${right} of ${T.cards.length} correct. The ❌ cards need another look. Use 📖 Key words.`); } };
+    hintText = 'Ask: does it need a KEY to look things up? Must it NEVER change? NO duplicates? Lots of MATHS on numbers? Otherwise: list.';
+  }
+  c.append(fb, bar, gloss);
+  $('#hint', bar).onclick = () => { hinted = true; say('hint', '💡 ' + hintText); };
+  $('#gl', bar).onclick = () => gloss.classList.toggle('show');
+  $('#nx', bar).onclick = () => { R.i++; post(); task(); window.scrollTo(0, 0); };
+}
+function finish() {
+  if (st === 'X') { post(); sound(true); const max = R.tasks.length * 2; app.appendChild(h(`<div class="card" style="text-align:center"><div class="big">🎟️</div><h2>Exit ticket done!</h2><div class="stars">${'⭐'.repeat(R.stars)}</div><p><b>${R.stars} / ${max}</b> stars</p><p class="note">How confident do you feel about today’s lesson?</p><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${['🔴 Not yet', '🟡 Nearly', '🟢 I’ve got it'].map((t) => `<button class="pick" data-c="${t}">${t}</button>`).join('')}</div><p class="note" id="cf"></p></div>`));
+    $$('[data-c]').forEach((b) => b.onclick = () => { $$('[data-c]').forEach((x) => x.classList.toggle('on', x === b)); $('#cf').textContent = 'Thank you! Your teacher will use this for the next lesson.'; if (db && me.group) root('exit').child(me.group).child(me.id).update({ confidence: b.dataset.c }).catch(() => {}); }); return; }
+  const s = STATIONS[st], max = R.tasks.length * 2, pct = R.stars / max, keys = Object.keys(LEVELS), up = keys[keys.indexOf(R.level) + 1];
+  post(); sound(true);
+  const c = h(`<div class="card" style="text-align:center"><div class="big">${pct >= .75 ? '🏆' : pct >= .5 ? '🎉' : '💪'}</div><h2 style="margin-top:8px">${LEVELS[R.level].emoji} ${LEVELS[R.level].name} level complete!</h2>
+    <div class="stars">${'⭐'.repeat(R.stars)}<span style="opacity:.25">${'⭐'.repeat(max - R.stars)}</span></div><p><b>${R.stars} / ${max}</b> stars</p>
+    <p class="note">${pct >= .75 ? (up ? `Brilliant – you are ready for ${LEVELS[up].emoji} ${LEVELS[up].name}!` : 'You beat the hardest level. Help another pair: explain, do not tell!') : pct >= .5 ? 'Good work. Try the next level or repeat this one to get more ⭐.' : 'Repeat this level – use the 💡 hints. Mistakes help your brain grow!'}</p>
+    <div class="opts" id="fo"></div></div>`); app.appendChild(c);
+  if (up) { const b = h(`<button style="background:${LEVELS[up].color}">Move up to ${LEVELS[up].emoji} ${LEVELS[up].name} ▶</button>`); b.onclick = () => run(up); $('#fo', c).appendChild(b); }
+  const b2 = h(`<button class="ghost">Repeat ${LEVELS[R.level].emoji} ${LEVELS[R.level].name}</button>`); b2.onclick = () => run(R.level); $('#fo', c).appendChild(b2);
+  const b3 = h(`<button class="ghost">Choose another level</button>`); b3.onclick = chooseLevel; $('#fo', c).appendChild(b3);
+  app.appendChild(h(`<div class="banner">🔔 When the bell rings, leave the station tidy and move to the next one. Scan the new station’s QR code.</div>`));
+}
+
+// ---------- H: think like an engineer ----------
+function hot() {
+  const E = HOT.evaluate, C = HOT.create, Lk = me.level && LEVELS[me.level] ? me.level : 'spicy';
+  setHead('🧠 Think like an engineer', 'Analyse · Evaluate · Create – as a group', '#14183a');
+  app.innerHTML = '';
+  const lv = h(`<div class="card"><h2>Your level</h2><div class="grid2" style="grid-template-columns:repeat(3,1fr)">${Object.entries(LEVELS).map(([k, L]) => `<button class="pick${k === Lk ? ' on' : ''}" data-k="${k}" style="text-align:center">${L.emoji} ${L.name}</button>`).join('')}</div></div>`); app.appendChild(lv);
+  let level = Lk; $$('.pick', lv).forEach((b) => b.onclick = () => { level = b.dataset.k; me.level = level; saveMe(); $$('.pick', lv).forEach((x) => x.classList.toggle('on', x === b)); paint(); });
+  const box = h(`<div style="display:grid;gap:14px"></div>`); app.appendChild(box);
+  function paint() {
+    box.innerHTML = '';
+    const e = h(`<div class="card"><h2>1 · ${E.title} <span class="note">(Evaluate)</span></h2><p>${E.story}</p>
+      <div class="note">Sara’s solution (list of tuples)</div><div class="code">${E.sara.map(esc).join('\n')}</div>
+      <div class="note">Ali’s solution (dictionary)</div><div class="code">${E.ali.map(esc).join('\n')}</div>
+      <div class="q">Who chose better?</div><div class="grid2"><button class="pick" data-w="Sara">👩 Sara</button><button class="pick" data-w="Ali">👦 Ali</button></div>
+      <div class="q">Why? ${level === 'mild' ? 'Give one reason.' : level === 'spicy' ? 'Give two reasons.' : 'Give two reasons and say when the other choice would be better.'}</div>
+      <div>${E.starters[level].map((s) => `<span class="starter">${esc(s)}</span>`).join('')}</div><textarea id="why" placeholder="Tap a sentence starter or type…" style="margin-top:8px"></textarea></div>`); box.appendChild(e);
+    let who = ''; $$('.pick', e).forEach((b) => b.onclick = () => { who = b.dataset.w; $$('.pick', e).forEach((x) => x.classList.toggle('on', x === b)); });
+    $$('.starter', e).forEach((s) => s.onclick = () => { const t = $('#why', e); t.value = (t.value ? t.value + ' ' : '') + s.textContent.replace('___', who || '___'); t.focus(); });
+    const cr = h(`<div class="card"><h2>2 · ${C.title} <span class="note">(Create)</span></h2><p class="note">${level === 'mild' ? 'Choose a structure for each need. Finish the sentence “because…”.' : level === 'spicy' ? 'Choose a structure for each need and give a reason.' : 'Choose, give a reason AND write one line of Python for each.'}</p></div>`); box.appendChild(cr);
+    C.needs.forEach(([need], k) => cr.appendChild(h(`<div class="srow"><div class="tx">${k + 1}. ${esc(need)}</div><select data-k="${k}"><option value="">choose…</option>${STRUCT.map((s2, j) => `<option value="${j}">${s2}</option>`).join('')}</select>
+      <input type="text" data-r="${k}" placeholder="because…" style="margin-top:6px">${level === 'hot' ? `<input type="text" data-c="${k}" placeholder="Python line, e.g. ${k === 0 ? 'house = { … }' : '…'}" style="margin-top:6px;font-family:JetBrains Mono;font-size:15px">` : ''}</div>`)));
+    const send = h(`<button style="width:100%">📤 Send our answers to the board</button>`), fb = h(`<div class="fb"></div>`); box.append(send, fb);
+    send.onclick = () => {
+      const why = $('#why', e).value.trim(); const picks = C.needs.map((_, k) => ({ s: $(`select[data-k="${k}"]`, cr).value, r: $(`input[data-r="${k}"]`, cr).value.trim(), c: ($(`input[data-c="${k}"]`, cr) || { value: '' }).value.trim() }));
+      if (!who || !why) { fb.className = 'fb hint'; fb.textContent = 'Choose Sara or Ali and write your reason first.'; return; }
+      const right = picks.filter((p, k) => p.s !== '' && +p.s === C.needs[k][1]).length;
+      const data = { names: me.names || '', level, who, why: why.slice(0, 400), picks: picks.map((p) => ({ s: p.s === '' ? '' : STRUCT[+p.s], r: p.r.slice(0, 160), c: p.c.slice(0, 120) })), right, at: db ? firebase.database.ServerValue.TIMESTAMP : Date.now() };
+      if (db && me.group) root('hot').child(me.group).child(me.id).set(data).then(() => { fb.className = 'fb ok'; fb.innerHTML = `✅ Sent! It is on the board now. Design choices matching the model: <b>${right} / 4</b>. Reporter: get ready to explain your reasons.`; sound(true); }).catch((er) => { fb.className = 'fb no'; fb.textContent = 'Could not send: ' + er.message; });
+      else { fb.className = 'fb ok'; fb.innerHTML = `✅ Saved on this device (the board is not connected). Design choices matching the model: <b>${right} / 4</b>. Reporter: read your answer to the class.`; sound(true); }
+    };
+  }
+  paint();
+}
+
+function jigsaw() {
+  setHead('🤝 Team Jigsaw', 'Choose YOUR expert card · read it · teach your team in 30 seconds', '#e8337c'); app.innerHTML = '';
+  const c = h(`<div class="card"><h2>Which card did your Leader give you?</h2><div class="grid2" id="ex"></div></div>`); app.appendChild(c); const box = h(`<div></div>`); app.appendChild(box);
+  EXPERTS.forEach((x) => { const b = h(`<button class="pick" style="border-left:12px solid ${x.color}">${x.icon} ${x.name}</button>`); b.onclick = () => { $$('.pick', c).forEach((y) => y.classList.toggle('on', y === b)); show(x); }; $('#ex', c).appendChild(b); });
+  function show(x) {
+    box.innerHTML = ''; const k = h(`<div class="card" style="border-top:10px solid ${x.color}"><h2 style="color:${x.color}">${x.icon} ${x.name} <code>${esc(x.br)}</code></h2><ul>${x.facts.map((f) => `<li>${esc(f)}</li>`).join('')}</ul><p>🌍 <b>Real life:</b> ${esc(x.use)}</p>
+      <div class="note">Try the example – press ▶ Run, then change something and run again:</div></div>`); box.appendChild(k);
+    const ta = editor(x.code), out = h(`<div class="out"><span class="dim">Output appears here.</span></div>`), b = h(`<button style="margin-top:8px">▶ Run</button>`); k.append(ta, b, out); b.onclick = () => runPy(ta.value, out); loadPy().catch(() => {});
+    k.appendChild(h(`<div class="fb hint" style="display:block">🗣️ Teach in 30 s: “A ${x.name.toLowerCase()} is… It is best for… because…”<br>🌱 word bank on your placemat · 🔥 add a line of Python to the placemat</div>`));
+  }
+}
+function lab() {
+  setHead('💻 Coding lab', 'Write and run Python · dictionaries and NumPy', '#7432e0'); app.innerHTML = '';
+  const ex = [['Empty', ['# write your Python here', '']], ...EXPERTS.map((x) => [x.icon + ' ' + x.name, x.code]), ['🗳️ Vote counter', ['votes = ["red", "blue", "red"]', 'count = {}', 'for v in votes:', '    count[v] = count.get(v, 0) + 1', 'print(count)']], ['🌡️ Weather report', ['import numpy as np', 'temps = np.array([22.6, 24.1, 23.9, 28.2])', 'print("Average: {:.2f}".format(np.mean(temps)))', 'print("Highest:", np.max(temps))']]];
+  const c = h(`<div class="card"><div class="row"><select id="exs" style="flex:1">${ex.map(([n], i) => `<option value="${i}">${n}</option>`).join('')}</select><button id="run">▶ Run</button></div></div>`); app.appendChild(c);
+  const ta = editor(ex[0][1]), out = h(`<div class="out"><span class="dim">Output appears here.</span></div>`); c.append(ta, out);
+  $('#exs', c).onchange = () => { ta.value = ex[+$('#exs', c).value][1].join('\n'); }; $('#run', c).onclick = () => runPy(ta.value, out); loadPy().catch(() => {});
+}
+function start() {
+  if (!st || !getS(st)) return chooseStation();
+  if (st === 'P') return lab();
+  if (!me.group) return chooseGroup(start);
+  if (st === 'H') return hot();
+  if (st === 'J') return jigsaw();
+  if (st === 'X') return run('exit');
+  chooseLevel();
+}
+if (st && getS(st) && !me.group && st !== 'P') chooseGroup(start); else start();
+if (db) { root('now').on('value', (x) => { NOW = x.val() || { id: '' }; checkMove(); }); root('rot').on('value', (x) => { ROT = (x.val() || {}).round || 0; checkMove(); }); }
+if (window.LIVE && !LIVE.on) document.body.insertBefore(h(`<div class="banner" style="margin:10px 14px 0">Practice mode: not connected to the class board.</div>`), app);
+</script>
+</body>
+</html>
